@@ -116,7 +116,7 @@ IP is auto-detected and settings are remembered between runs. `--json` keys: `ur
 
 ```bash
 evenhub pack app.json dist -o myapp.ehpk
-evenhub pack app.json dist --sdk-ver 0.0.14
+evenhub pack app.json dist --sdk-ver 0.0.16
 evenhub pack app.json dist --check
 ```
 
@@ -139,9 +139,9 @@ evenhub pack app.json dist --check
 At pack time the CLI reads the SDK release's `minAppVersion` from npm and stamps it into the packaged manifest. A stricter value in `app.json` is kept; a looser one is raised. The `app.json` on disk is never modified.
 
 ```bash
-$ evenhub pack app.json dist --sdk-ver 0.0.14
+$ evenhub pack app.json dist --sdk-ver 0.0.16
 Stamped out.ehpk (37430 bytes)
-min_app_version 2.2.9  (SDK 0.0.14, --sdk-ver)
+min_app_version 2.2.10  (SDK 0.0.16, --sdk-ver)
 ```
 
 Pass `--sdk-ver` matching the SDK actually bundled. Without it the floor comes from whatever npm tags `latest`, which may be newer than the dependency. If npm is unreachable the CLI warns and falls back to a map bundled at release time — that map is necessarily older than the registry, so pass `--sdk-ver` when packing offline or pack again online.
