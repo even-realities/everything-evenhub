@@ -73,7 +73,12 @@ This writes `app.json` to the project root. If the command is interactive, fill 
 Overwrite `src/main.ts` with exactly the following content. Then delete any unused boilerplate files left by the Vite template (e.g., `src/counter.ts`, `src/style.css`, `src/assets/`).
 
 ```typescript
-import { waitForEvenAppBridge, TextContainerProperty, CreateStartUpPageContainer } from '@evenrealities/even_hub_sdk'
+import {
+  waitForEvenAppBridge,
+  TextContainerProperty,
+  CreateStartUpPageContainer,
+  RebuildPageContainer,
+} from '@evenrealities/even_hub_sdk'
 
 const bridge = await waitForEvenAppBridge()
 
@@ -91,11 +96,30 @@ const mainText = new TextContainerProperty({
   isEventCapture: 1,
 })
 
-const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer({
+const pageConfig = {
   containerTotalNum: 1,
   textObject: [mainText],
-}))
-console.log('Page created:', result === 0 ? 'success' : 'failed')
+}
+
+const result = await bridge.createStartUpPageContainer(
+  new CreateStartUpPageContainer(pageConfig),
+)
+
+if (result === 0) {
+  console.log('Page created: success')
+} else {
+  // On Vite HMR / page reload, a startup page container already exists and
+  // createStartUpPageContainer returns non-zero (typically 1). Fall back to
+  // rebuildPageContainer so the glasses display stays live across reloads.
+  const rebuilt = await bridge.rebuildPageContainer(
+    new RebuildPageContainer(pageConfig),
+  )
+  console.log(
+    rebuilt
+      ? 'Page rebuilt after reload: success'
+      : `Page init failed (create=${result}, rebuild=${rebuilt})`,
+  )
+}
 ```
 
 ### 8. Confirm the project structure

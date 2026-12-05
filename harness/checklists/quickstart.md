@@ -24,7 +24,7 @@ Read actual files on disk. Do NOT trust the implementer's report.
 - [ ] `edition` is exactly `"202601"`
 - [ ] `name` exists and is <= 20 characters
 - [ ] `version` is semver format (x.y.z)
-- [ ] `min_app_version` exists and is a string
+- [ ] `min_app_version` is omitted (derived by CLI at pack time) or is a valid semver string matching the SDK floor
 - [ ] `min_sdk_version` exists, is a string, and is `"0.0.10"` or later
 - [ ] `entrypoint` is `"index.html"`
 - [ ] `permissions` is an empty array `[]` (demo app needs no permissions)
