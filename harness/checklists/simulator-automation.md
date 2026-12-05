@@ -17,7 +17,7 @@ Read actual files/output. Do NOT trust the implementer's report.
 ## 3. Input API (3 items)
 
 - [ ] Input endpoint `POST /api/input` with JSON body `{ "action": "..." }` is shown
-- [ ] All four valid actions are listed: `up`, `down`, `click`, `double_click`
+- [ ] All five valid actions are listed: `up`, `down`, `click`, `double_click`, `context_menu`
 - [ ] At least one action is explained with its glasses touchpad mapping (e.g., `click` = select current item)
 
 ## 4. Console Log Polling (5 items)
