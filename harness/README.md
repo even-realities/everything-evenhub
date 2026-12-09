@@ -43,6 +43,8 @@ harness/
   checklists/             # Verification checklists
     quickstart.md
     ...
+  starters/               # Self-contained starter projects a case copies into .output/
+    background-state/     # Vite + SDK 0.0.16 project with a fake-bridge lifecycle check
   .output/                # Generated test output (gitignored)
 ```
 
