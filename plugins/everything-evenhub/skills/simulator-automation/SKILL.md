@@ -182,6 +182,13 @@ control or its keyboard shortcut) or real hardware - a scripted run cannot cover
 4. **Act:** Send input via `POST /api/input`. After each action, wait briefly (~300ms) then confirm state changed.
 5. **Iterate:** Use `since_id` when polling console to avoid re-reading old entries.
 
+## Process lifecycle & port hygiene
+
+When running scripted or sequential test runs:
+
+- **Check that the automation port is free before launching.** If another `evenhub-simulator` instance is still bound to `--automation-port <PORT>`, the new instance aborts (`SIGABRT` in its Tokio HTTP server) instead of exiting cleanly. Guard scripts with a quick pre-flight check (e.g., `lsof -iTCP:<PORT> -sTCP:LISTEN`) or pick a fresh port per run.
+- **Terminate the full process tree on teardown.** Launching via `npx evenhub-simulator` or `pnpm exec evenhub-simulator` spawns a wrapper process whose child is the native simulator binary. Sending `kill $SIM_PID` only kills the wrapper and can leave the native binary holding `--automation-port` (so a subsequent run silently hits the old instance or crashes on bind). Kill child PIDs recursively (e.g., via `pgrep -P`) or invoke the resolved `node_modules/.bin/evenhub-simulator` binary directly.
+
 ## Tips
 
 - The glasses display is 576×288 pixels, monochrome green. Screenshots are RGBA PNGs.
@@ -189,6 +196,7 @@ control or its keyboard shortcut) or real hardware - a scripted run cannot cover
 - `double_click` is typically used to go back or dismiss the current view.
 - Brightness reads out of the alpha channel: RGB stays `0,255,0` for every lit pixel, and the five `textColor` levels come back as five distinct alpha values (simulator 0.9.0+).
 - Allow 4+ seconds after launching the simulator before polling — SDK init and `createStartUpPageContainer` take time.
+- Passing a locale query param (e.g., `http://localhost:5173/?lang=ko`) lets automated runs capture and verify non-Latin scripts (`ko`, `ja`, `zh`) directly from the LVGL framebuffer.
 
 ## Task
 
