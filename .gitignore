@@ -3,3 +3,4 @@ harness/.output/*
 !harness/.output/.gitkeep
 docs/
 .DS_Store
+harness/starters/*/dist/

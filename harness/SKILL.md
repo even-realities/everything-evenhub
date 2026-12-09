@@ -10,7 +10,7 @@ You are running a harness test for an everything-evenhub skill. Follow these ste
 
 ## Step 1: Determine the skill to test
 
-Extract the skill name from `$ARGUMENTS`. Valid skills: `quickstart`, `build-and-deploy`, `glasses-ui`, `handle-input`, `device-features`, `test-with-simulator`, `simulator-automation`, `font-measurement`, `sdk-reference`, `cli-reference`, `design-guidelines`, `cross-check`, `sdk-ground-truth`.
+Extract the skill name from `$ARGUMENTS`. Valid skills: `quickstart`, `build-and-deploy`, `glasses-ui`, `handle-input`, `device-features`, `test-with-simulator`, `simulator-automation`, `font-measurement`, `sdk-reference`, `cli-reference`, `design-guidelines`, `background-state`, `cross-check`, `sdk-ground-truth`.
 
 **Audit tests** (`cross-check`, `sdk-ground-truth`): these do NOT use an implementer subagent. Skip Steps 3–4 and go directly to Step 5.
 
@@ -27,6 +27,9 @@ If any file is missing, tell the user and stop.
 ## Step 3: Prepare output directory
 
 - If the case specifies an output directory, create it: `mkdir -p <output-dir>`
+- If the case has a `## Starter` section, copy that starter into the output directory's project folder and install it, as the case shows. For `background-state`:
+  `rm -rf harness/.output/background-state/demo-glasses && mkdir -p harness/.output/background-state && cp -r harness/starters/background-state harness/.output/background-state/demo-glasses && (cd harness/.output/background-state/demo-glasses && npm install)`
+  Starters are self-contained and do not need the quickstart output.
 - If the case requires a pre-existing project (e.g., glasses-ui needs the quickstart output), copy it:
   `cp -r harness/.output/quickstart/demo-glasses/ harness/.output/<skill-name>/demo-glasses/`
 - If no pre-existing project is needed and the skill generates files (quickstart, build-and-deploy), just create the output dir.
@@ -54,7 +57,8 @@ You are Claude Code executing a skill. Follow the skill instructions below to fu
 3. After completing, if the skill produces code files, run:
    - `npx tsc --noEmit` (TypeScript check)
    - `npm run build` (Vite build)
-   If either fails, fix the code and re-run until both pass.
+   - `npm run check:lifecycle`, if the project's `package.json` defines it
+   If any of these fails, fix the code and re-run until both pass.
 4. Report back: what you did, files changed, build results, any issues encountered
 ```
 
@@ -90,7 +94,7 @@ Read the ACTUAL files on disk. Verify independently.
 ## Instructions
 
 1. Read every file referenced in the checklist
-2. For code-producing skills, run `npx tsc --noEmit` and `npm run build` yourself
+2. For code-producing skills, run `npx tsc --noEmit` and `npm run build` yourself, plus any check script the checklist names (e.g. `npm run check:lifecycle`)
 3. Report PASS or FAIL for each checklist item
 4. For each FAIL: explain what's wrong and whether it's an agent error or a skill guidance gap
 5. At the end provide: Score (X/Y), critical issues, skill improvement suggestions

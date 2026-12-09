@@ -1,0 +1,10 @@
+{
+  "package_id": "com.example.backgroundstate",
+  "edition": "202601",
+  "name": "Background State Starter",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [{ "name": "g2-microphone", "desc": "Toggle glasses microphone capture" }],
+  "supported_languages": ["en"]
+}
