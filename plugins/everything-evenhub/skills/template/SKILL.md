@@ -62,9 +62,10 @@ cd <project-dir> && npm install
 ### 5. Template-specific follow-ups
 
 - **`asr`** → Tell the user:
-  - Copy `.env.example` to `.env.local` and paste their STT provider's API key into `VITE_STT_API_KEY`.
-  - Open `src/asr/stt.ts` and implement `startSttStream()` for their chosen provider (Deepgram, AssemblyAI, Whisper, Soniox, self-hosted — their call).
-  - Add a `network` permission to `app.json` with the provider's hosts in the `whitelist` array once they pick one. `evenhub pack` rejects an empty whitelist, which is why the template ships without it.
+  - **Local development:** Copy `.env.example` to `.env.local` and use only a dummy `VITE_STT_API_KEY` with the stub. Keep the file out of Git. [Vite](https://vite.dev/guide/env-and-mode) loads it even for production builds and bundles `VITE_*` values used by client code.
+  - **Live STT:** Keep the provider key in the environment of a server-side proxy you control. Implement `startSttStream()` in `src/asr/stt.ts` to call the proxy without a key parameter, and remove the key lookup, check and argument from `src/main.ts`. Rate-limit requests at the proxy to protect your STT quota.
+  - In `app.json`, add a `network` permission with the proxy's origin in `whitelist`, not the provider's. Vite's dev proxy doesn't ship with the app (see [build-and-deploy → CORS in the WebView](../build-and-deploy/SKILL.md#cors-in-the-webview)).
+  - **Never run `evenhub pack` on a build containing a real key.** Remove the key from the client environment and rebuild `dist/` first. [Anyone with the published `.ehpk` can extract its contents.](https://hub.evenrealities.com/docs/ship/app-submission) If you already uploaded or shared such a build, rotate the key immediately. Rebuilding doesn't revoke it.
 - **`image`** → Tell the user they can either keep the test-pattern generator or swap `makeTestPattern` for `loadImageBytes` in `src/image/renderer.ts` once they have a real asset. Remind them preprocessing is optional (the SDK handles greyscale conversion).
 - **`text-heavy`** → Tell the user to replace `src/sample.ts` with their actual content. Pagination is driven by the container's pixel box via `@evenrealities/pretext` — if they resize the body, edit `BODY_W` / `BODY_H` / `BODY_PAD` at the top of `src/main.ts` and pagination re-fits automatically (no char-budget to tune).
 - **`minimal`** → No follow-up.
@@ -79,7 +80,7 @@ npx @evenrealities/evenhub-cli qr --url http://<your-ip>:5173    # QR for real g
 npx @evenrealities/evenhub-cli pack                              # build .ehpk for distribution
 ```
 
-Point the user at the template's own `README.md` for deeper specifics (it's the authoritative doc).
+Point the user at the template's own `README.md` for deeper specifics. For `asr`, step 5 supersedes the README's API key and whitelist instructions.
 
 ## Design notes
 
